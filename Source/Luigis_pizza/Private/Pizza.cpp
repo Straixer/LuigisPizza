@@ -9,5 +9,6 @@ UPizza::UPizza()
 }
 FString UPizza::GetPizzaName()
 {
+	UE_LOG(LogTemp, Warning, TEXT("Pizza returned: %s"), *pizzaName);
 	return pizzaName;
 }

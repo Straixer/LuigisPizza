@@ -17,10 +17,12 @@ void UOrderManager::Deinitialize()
 
 void UOrderManager::StartManagingOrders()
 {
+	isManagingOrders = true;
 }
 
 void UOrderManager::StopManagingOrders()
 {
+	isManagingOrders = false;
 }
 
 UOrder* UOrderManager::GenerateOrder()
@@ -32,6 +34,7 @@ void UOrderManager::TryGenerateOrder()
 {
 	if(isManagingOrders)
 	{
+		UE_LOG(LogTemp, Warning, TEXT("Trying to generate order"));
 		float RandomValue = FMath::FRand();
 		if(Orders.Num()<maxOrders && RandomValue <= OrderSpawnChance)
 		{
@@ -46,6 +49,13 @@ void UOrderManager::TryGenerateOrder()
 
 void UOrderManager::DeleteOrders()
 {
+	for (UOrder* Order : Orders)
+	{
+		if(Order)
+		{
+			//Destroy order
+		}
+	}
 }
 
 void UOrderManager::payOrder(UOrder* Order)

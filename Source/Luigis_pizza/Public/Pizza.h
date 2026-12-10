@@ -15,7 +15,7 @@ class LUIGIS_PIZZA_API UPizza : public UObject
 	GENERATED_BODY()
 public:
 	UPizza();
-	UPROPERTY(EditDefaultsOnly, Category = "Pizza")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pizza")
 	FString pizzaName = "Pizza";
 
 	FString GetPizzaName();

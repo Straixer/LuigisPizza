@@ -1,6 +1,6 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
-
+#include "Pizza.h"
 #include "Order.h"
 
 void UOrder::SetDeliverySpot(ADeliverySpot* NewDeliverySpot)

@@ -10,6 +10,7 @@
 /**
  * 
  */
+class UPizza;
 UCLASS()
 class LUIGIS_PIZZA_API UOrder : public UObject
 {
@@ -20,6 +21,7 @@ private:
 
 public:
 	//Pizza[] pizzas; cuando se implementen las pizzas, se puede hacer un array de pizzas para que el pedido pueda tener varias pizzas
+	TArray<UPizza> pizzas;
 	float basePayment;
 	float timeOrdered;
 

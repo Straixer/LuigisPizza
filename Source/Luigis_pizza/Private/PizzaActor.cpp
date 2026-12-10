@@ -9,7 +9,7 @@ APizzaActor::APizzaActor()
 {
  	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = true;
-	pizza = NewObject<UPizza>();
+	
 
 }
 
@@ -17,7 +17,7 @@ APizzaActor::APizzaActor()
 void APizzaActor::BeginPlay()
 {
 	Super::BeginPlay();
-	
+	pizza = NewObject<UPizza>();
 }
 
 // Called every frame
@@ -28,7 +28,7 @@ void APizzaActor::Tick(float DeltaTime)
 
 }
 
-FString APizzaActor::GetPizzaName() const
+FString APizzaActor::GetPizzaName()
 {
 	return pizza ? pizza->GetPizzaName() : FString("No Pizza");
 }

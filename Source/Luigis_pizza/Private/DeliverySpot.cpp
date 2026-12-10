@@ -25,7 +25,6 @@ void ADeliverySpot::BeginPlay()
 void ADeliverySpot::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
-	//UE_LOG(LogTemp, Warning, TEXT("NIGGA"));
 
 }
 
@@ -34,9 +33,9 @@ void ADeliverySpot::OnBeginOverlap(AActor* OverlappedActor, AActor* OtherActor)
 	APizzaActor* Pizza = Cast<APizzaActor>(OtherActor);
 	if(Pizza)
 	{
-		//OnPizzaDelivered.Broadcast(Pizza->GetPizzaName());
-		//printf(("Pizza entregada: %s"), *Pizza->GetPizzaName());
-		UE_LOG(LogTemp, Warning, TEXT("Es una pizza: %s"), *Pizza->GetPizzaName());
+		OnPizzaDelivered.Broadcast(Pizza->GetPizzaName());
+		FString pizzaName = Pizza->GetPizzaName();
+		UE_LOG(LogTemp, Warning, TEXT("Es una pizza: %s"), *pizzaName);
 	}
 	else
 	{
