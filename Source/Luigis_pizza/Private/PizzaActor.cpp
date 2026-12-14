@@ -17,7 +17,7 @@ APizzaActor::APizzaActor()
 void APizzaActor::BeginPlay()
 {
 	Super::BeginPlay();
-	pizza = NewObject<UPizza>();
+	pizza = NewObject<UPizza>(this);
 }
 
 // Called every frame

@@ -17,7 +17,7 @@ class LUIGIS_PIZZA_API ADeliverySpot : public AActor
 public:
 	// Sets default values for this actor's properties
 	ADeliverySpot();
-	UPROPERTY(BlueprintAssignable, Category = "Health")
+	UPROPERTY(BlueprintAssignable, Category = "Delivery")
 	FOnPizzaDelivered OnPizzaDelivered;
 
 protected:

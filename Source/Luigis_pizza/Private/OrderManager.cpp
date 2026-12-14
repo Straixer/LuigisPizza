@@ -23,6 +23,7 @@ void UOrderManager::StartManagingOrders()
 void UOrderManager::StopManagingOrders()
 {
 	isManagingOrders = false;
+	DeleteOrders();
 }
 
 UOrder* UOrderManager::GenerateOrder()
@@ -53,7 +54,7 @@ void UOrderManager::DeleteOrders()
 	{
 		if(Order)
 		{
-			//Destroy order
+			Order->DeleteOrder();
 		}
 	}
 }

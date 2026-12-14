@@ -21,7 +21,8 @@ private:
 
 public:
 	//Pizza[] pizzas; cuando se implementen las pizzas, se puede hacer un array de pizzas para que el pedido pueda tener varias pizzas
-	TArray<UPizza> pizzas;
+	UPROPERTY()
+	TArray<TObjectPtr<UPizza>> pizzas;
 	float basePayment;
 	float timeOrdered;
 
@@ -30,5 +31,7 @@ public:
 	void SetDeliverySpot(ADeliverySpot* NewDeliverySpot);
 	UFUNCTION(BlueprintCallable, Category = "Order")
 	float CalculateTotalPayment() const;
+	UFUNCTION()
+	void DeleteOrder();
 	
 };

@@ -15,6 +15,7 @@ class LUIGIS_PIZZA_API APizzaActor : public AActor
 public:	
 	// Sets default values for this actor's properties
 	APizzaActor();
+	UPROPERTY(VisibleAnywhere, Category="Pizza")
 	UPizza* pizza;
 
 protected:

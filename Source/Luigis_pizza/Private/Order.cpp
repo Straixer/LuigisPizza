@@ -22,3 +22,10 @@ float UOrder::CalculateTotalPayment() const
 	// return basePayment * multiplier;
 	return 10.0f;
 }
+
+void UOrder::DeleteOrder()
+{
+	pizzas.Empty();
+	//DeliverySpot->DisableDeliverySpot();
+	DeliverySpot = nullptr;
+}
