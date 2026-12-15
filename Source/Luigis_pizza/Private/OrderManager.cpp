@@ -28,7 +28,9 @@ void UOrderManager::StopManagingOrders()
 
 UOrder* UOrderManager::GenerateOrder()
 {
-	return nullptr;
+	UOrder* NewOrder = NewObject<UOrder>(this);
+	return NewOrder;
+
 }
 
 void UOrderManager::TryGenerateOrder()
@@ -57,6 +59,7 @@ void UOrderManager::DeleteOrders()
 			Order->DeleteOrder();
 		}
 	}
+	Orders.Empty();
 }
 
 void UOrderManager::payOrder(UOrder* Order)

@@ -1,14 +1,14 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
-#include "Pizza.h"
 #include "Order.h"
+#include "Pizza.h"
 
 void UOrder::SetDeliverySpot(ADeliverySpot* NewDeliverySpot)
 {
 	DeliverySpot = NewDeliverySpot;
 }
 
-float UOrder::CalculateTotalPayment() const
+float UOrder::CalculatePayment() const
 {
 	// float timeElapsed = GetTime() - timeOrdered;
 	// float multiplier = 2f;
