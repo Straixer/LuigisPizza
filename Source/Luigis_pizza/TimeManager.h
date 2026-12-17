@@ -3,19 +3,21 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "GameFramework/Actor.h"
+#include "Subsystems/WorldSubsystem.h"
 #include "TimeManager.generated.h"
 
 class AGameManager;
 
 UCLASS()
-class LUIGIS_PIZZA_API ATimeManager : public AActor
+class LUIGIS_PIZZA_API UTimeManager : public UTickableWorldSubsystem
 {
 	GENERATED_BODY()
 
 public:
-	ATimeManager();
+	UTimeManager();
 	virtual void Tick(float DeltaTime) override;
+
+	virtual TStatId GetStatId() const override;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Reloj")
 	float Seconds;
@@ -41,4 +43,7 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Reloj")
 	void EndDay();
+
+	UFUNCTION(BlueprintCallable, Category = "Reloj")
+	float GetSeconds() const { return Seconds; }
 };

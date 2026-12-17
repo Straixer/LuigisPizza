@@ -3,11 +3,6 @@
 #include "Order.h"
 #include "Pizza.h"
 
-void UOrder::SetDeliverySpot(ADeliverySpot* NewDeliverySpot)
-{
-	DeliverySpot = NewDeliverySpot;
-}
-
 float UOrder::CalculatePayment() const
 {
 	// float timeElapsed = GetTime() - timeOrdered;
@@ -29,3 +24,11 @@ void UOrder::DeleteOrder()
 	//DeliverySpot->DisableDeliverySpot();
 	DeliverySpot = nullptr;
 }
+
+void UOrder::InitializeOrder(ADeliverySpot* NewDeliverySpot, float CurrentTime, const TArray<TObjectPtr<UPizza>>& OrderPizzas)
+{
+	DeliverySpot = NewDeliverySpot;
+	timeOrdered = CurrentTime;
+	pizzas = OrderPizzas;
+}
+

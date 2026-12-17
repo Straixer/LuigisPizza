@@ -14,7 +14,7 @@ AGameManager::AGameManager()
 void AGameManager::BeginPlay()
 {
 	Super::BeginPlay();
-
+	TimeManager = GetWorld()->GetSubsystem<UTimeManager>();
 	StartState(EGameState::DayShift);
 }
 

@@ -17,21 +17,26 @@ class LUIGIS_PIZZA_API UOrder : public UObject
 	GENERATED_BODY()
 
 private:
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Order")
 	ADeliverySpot* DeliverySpot;
 
 public:
-	//Pizza[] pizzas; cuando se implementen las pizzas, se puede hacer un array de pizzas para que el pedido pueda tener varias pizzas
-	UPROPERTY()
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Order")
 	TArray<TObjectPtr<UPizza>> pizzas;
 	float basePayment = 10.0f;
 	float timeOrdered = 0.0f;
 
 
 	UFUNCTION(BlueprintCallable, Category = "Order")
-	void SetDeliverySpot(ADeliverySpot* NewDeliverySpot);
-	UFUNCTION(BlueprintCallable, Category = "Order")
 	float CalculatePayment() const;
 	UFUNCTION()
 	void DeleteOrder();
+	/// <summary>
+	///	Initializes the order with the given delivery spot, current time, and order pizzas.
+	/// </summary>
+	/// <param name="NewDeliverySpot">The delivery spot for the order.</param>
+	/// <param name="CurrentTime">The current time.</param>
+	/// <param name="OrderPizzas">The list of pizzas in the order.</param>
+	void InitializeOrder(ADeliverySpot* NewDeliverySpot, float CurrentTime, const TArray<TObjectPtr<UPizza>>& OrderPizzas);
 	
 };

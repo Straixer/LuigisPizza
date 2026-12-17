@@ -6,7 +6,7 @@
 #include "GameFramework/Actor.h"
 #include "GameManager.generated.h"
 
-class ATimeManager;
+class UTimeManager;
 
 UENUM(BlueprintType)
 enum class EGameState : uint8
@@ -37,7 +37,7 @@ public:
 
 	// Asignar el TimeManager de la escena desde el panel Details
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Conexiones")
-	ATimeManager* TimeManager;
+	UTimeManager* TimeManager;
 
 	// Usar siempre esta función para cambiar de estado, ya cierra el anterior y abre el nuevo
 	UFUNCTION(BlueprintCallable, Category = "Estado")
