@@ -15,6 +15,7 @@ void AGameManager::BeginPlay()
 {
 	Super::BeginPlay();
 	TimeManager = GetWorld()->GetSubsystem<UTimeManager>();
+	TimeManager->GameManager = this;
 	StartState(EGameState::DayShift);
 }
 
@@ -36,7 +37,7 @@ void AGameManager::StartState(EGameState State)
 	{
 	case EGameState::DayShift:
 		UE_LOG(LogTemp, Warning, TEXT("Iniciando Turno de Dia. Dia: %d"), Day);
-		if (TimeManager != nullptr && (TimeManager->IsNight || TimeManager->Seconds >= TimeManager->SecondsPerDay))
+		if (TimeManager != nullptr && (TimeManager->IsNight))
 		{
 			Day = Day + 1;
 			TimeManager->StartDay();
@@ -54,7 +55,7 @@ void AGameManager::StartState(EGameState State)
 		// TODO: Cortar nuevos pedidos y mostrar UI de ganancias del día
 		break;
 
-	case EGameState::Paused:
+	case EGameState::Paused: //Redundante tambien, ya que el TimeManager tiene un bool IsPaused, pero lo dejo por si se quiere hacer algo más al pausar el juego
 		UE_LOG(LogTemp, Warning, TEXT("Juego pausado"));
 		if (TimeManager != nullptr)
 		{
@@ -64,7 +65,7 @@ void AGameManager::StartState(EGameState State)
 	}
 }
 
-void AGameManager::EndState(EGameState State)
+void AGameManager::EndState(EGameState State) //Redundante porque el TimeManager tiene un bool IsPaused, pero lo dejo por si se quiere hacer algo más al pausar el juego
 {
 	switch (State)
 	{
