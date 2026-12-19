@@ -1,11 +1,14 @@
 
 #include "InventoryComponent.h"
 
+
 UInventoryComponent::UInventoryComponent()
 {
     PrimaryComponentTick.bCanEverTick = false;
 }
 
+
+// BEGIN PLAY
 
 void UInventoryComponent::BeginPlay()
 {
@@ -13,7 +16,7 @@ void UInventoryComponent::BeginPlay()
 
     UE_LOG(LogTemp, Warning, TEXT("INVENTORY: BeginPlay ejecutado"));
 
-    AddItem(FName(TEXT("BBQ")), 5);
+    AddItem(FName(TEXT("BBQPizza")), 5);
     AddItem(FName(TEXT("BBQ")), 3);
     AddItem(FName(TEXT("Tomato")), 10);
 
@@ -30,8 +33,12 @@ void UInventoryComponent::BeginPlay()
 }
 
 
+// ADD ITEM
+
 void UInventoryComponent::AddItem(FName ItemName, int32 Quantity)
 {
+    // 1. Initial checks
+
     if (!MyDataTable)
     {
         UE_LOG(LogTemp, Error, TEXT("INVENTORY: Data Table is NULL"));
@@ -45,7 +52,7 @@ void UInventoryComponent::AddItem(FName ItemName, int32 Quantity)
     }
 
 
-    // Buscar el objeto en la Data Table
+    // 2. Find item in Data Table
 
     static const FString ContextString(TEXT("AddItem"));
 
@@ -67,41 +74,131 @@ void UInventoryComponent::AddItem(FName ItemName, int32 Quantity)
     }
 
 
-    // Buscar el objeto en el inventario
+    // 3. Get maximum stack quantity
 
-    int32* CurrentQuantity = Inventory.Find(ItemName);
+    int32 MaxQuantity = ItemData->MaxQuantity;
 
-    int32 NewQuantity = Quantity;
-
-    if (CurrentQuantity)
+    if (MaxQuantity <= 0)
     {
-        NewQuantity += *CurrentQuantity;
+        UE_LOG(LogTemp, Error, TEXT("INVENTORY: Invalid MaxQuantity"));
+        return;
     }
 
 
-    // Aplicar limite maximo
+    // 4. Set remaining quantity
 
-    NewQuantity = FMath::Min(NewQuantity, ItemData->MaxQuantity);
+    int32 RemainingQuantity = Quantity;
 
 
-    // Guardar en el inventario
+    // 5. Get existing stack IDs and sort them
 
-    Inventory.Add(ItemName, NewQuantity);
+    TArray<int32> StackIDs;
+
+    Inventory.GenerateKeyArray(StackIDs);
+
+    StackIDs.Sort();
+
+
+    // 6. Fill existing stacks
+
+    for (int32 StackID : StackIDs)
+    {
+        FInventoryStack* Stack = Inventory.Find(StackID);
+
+        if (!Stack)
+        {
+            continue;
+        }
+
+        if (Stack->ItemName == ItemName &&
+            Stack->Quantity < MaxQuantity)
+        {
+            int32 AvailableSpace = MaxQuantity - Stack->Quantity;
+
+            int32 AmountToAdd = FMath::Min(
+                RemainingQuantity,
+                AvailableSpace
+            );
+
+            Stack->Quantity += AmountToAdd;
+
+            RemainingQuantity -= AmountToAdd;
+
+            if (RemainingQuantity <= 0)
+            {
+                break;
+            }
+        }
+    }
+
+
+    // 7. Create new stacks if necessary
+
+    while (RemainingQuantity > 0)
+    {
+        // Find an unused ID
+
+        while (Inventory.Contains(NextStackID))
+        {
+            NextStackID++;
+        }
+
+
+        // Create new stack
+
+        FInventoryStack NewStack;
+
+        NewStack.ItemName = ItemName;
+
+        NewStack.Quantity = FMath::Min(
+            RemainingQuantity,
+            MaxQuantity
+        );
+
+
+        // Add stack to inventory
+
+        Inventory.Add(NextStackID, NewStack);
+
+
+        UE_LOG(
+            LogTemp,
+            Warning,
+            TEXT("INVENTORY: Created stack ID %d | %s | Quantity: %d"),
+            NextStackID,
+            *ItemName.ToString(),
+            NewStack.Quantity
+        );
+
+
+        // Update remaining quantity and ID
+
+        RemainingQuantity -= NewStack.Quantity;
+
+        NextStackID++;
+    }
 
 
     UE_LOG(
         LogTemp,
         Warning,
-        TEXT("INVENTORY: %s - Quantity: %d"),
-        *ItemName.ToString(),
-        NewQuantity
+        TEXT("INVENTORY: Added %d x %s"),
+        Quantity,
+        *ItemName.ToString()
     );
+
+
+    // 8. Notify inventory change
+
+    OnInventoryChanged.Broadcast();
 }
 
 
+// REMOVE ITEM
+
 bool UInventoryComponent::RemoveItem(FName ItemName, int32 Quantity)
 {
-    // 1. Comprobar que la cantidad sea valida
+    // 1. Validate quantity
 
     if (Quantity <= 0)
     {
@@ -110,26 +207,22 @@ bool UInventoryComponent::RemoveItem(FName ItemName, int32 Quantity)
     }
 
 
-    // 2. Buscar el objeto en el inventario
+    // 2. Calculate total quantity across all stacks
 
-    int32* CurrentQuantity = Inventory.Find(ItemName);
+    int64 TotalQuantity = 0;
 
-    if (!CurrentQuantity)
+    for (const TPair<int32, FInventoryStack>& Pair : Inventory)
     {
-        UE_LOG(
-            LogTemp,
-            Warning,
-            TEXT("INVENTORY: Item %s not found"),
-            *ItemName.ToString()
-        );
-
-        return false;
+        if (Pair.Value.ItemName == ItemName)
+        {
+            TotalQuantity += Pair.Value.Quantity;
+        }
     }
 
 
-    // 3. Comprobar que tengamos suficiente cantidad
+    // 3. Check if we have enough items
 
-    if (*CurrentQuantity < Quantity)
+    if (TotalQuantity < Quantity)
     {
         UE_LOG(
             LogTemp,
@@ -142,46 +235,121 @@ bool UInventoryComponent::RemoveItem(FName ItemName, int32 Quantity)
     }
 
 
-    // 4. Calcular la cantidad restante
+    // 4. Get and sort stack IDs
 
-    int32 NewQuantity = *CurrentQuantity - Quantity;
+    TArray<int32> StackIDs;
+
+    Inventory.GenerateKeyArray(StackIDs);
+
+    StackIDs.Sort();
 
 
-    // 5. Actualizar o eliminar el objeto
+    // 5. Remove items from existing stacks
 
-    if (NewQuantity == 0)
+    int32 RemainingQuantity = Quantity;
+
+    for (int32 StackID : StackIDs)
     {
-        Inventory.Remove(ItemName);
+        if (RemainingQuantity <= 0)
+        {
+            break;
+        }
 
-        UE_LOG(
-            LogTemp,
-            Warning,
-            TEXT("INVENTORY: %s completely removed"),
-            *ItemName.ToString()
-        );
-    }
-    else
-    {
-        Inventory.Add(ItemName, NewQuantity);
+        FInventoryStack* Stack = Inventory.Find(StackID);
 
-        UE_LOG(
-            LogTemp,
-            Warning,
-            TEXT("INVENTORY: %s - Quantity: %d"),
-            *ItemName.ToString(),
-            NewQuantity
-        );
+        if (!Stack || Stack->ItemName != ItemName)
+        {
+            continue;
+        }
+
+
+        // If the entire stack must be removed
+
+        if (Stack->Quantity <= RemainingQuantity)
+        {
+            RemainingQuantity -= Stack->Quantity;
+
+            Inventory.Remove(StackID);
+
+            UE_LOG(
+                LogTemp,
+                Warning,
+                TEXT("INVENTORY: Removed stack ID %d"),
+                StackID
+            );
+        }
+        else
+        {
+            // Otherwise, reduce its quantity
+
+            Stack->Quantity -= RemainingQuantity;
+
+            RemainingQuantity = 0;
+        }
     }
+
+
+    UE_LOG(
+        LogTemp,
+        Warning,
+        TEXT("INVENTORY: Removed %d x %s"),
+        Quantity,
+        *ItemName.ToString()
+    );
+
+
+    // 6. Notify inventory change
+
+    OnInventoryChanged.Broadcast();
 
     return true;
 }
 
-TMap<FName, int32> UInventoryComponent::GetInventory() const
+
+// GET INVENTORY
+
+TMap<int32, FInventoryStack> UInventoryComponent::GetInventory() const
 {
     return Inventory;
 }
 
 
+// GET ITEM QUANTITY
+
+int32 UInventoryComponent::GetItemQuantity(FName ItemName) const
+{
+    int64 TotalQuantity = 0;
+
+    for (const TPair<int32, FInventoryStack>& Pair : Inventory)
+    {
+        if (Pair.Value.ItemName == ItemName)
+        {
+            TotalQuantity += Pair.Value.Quantity;
+        }
+    }
+
+    return static_cast<int32>(
+        FMath::Min(TotalQuantity, static_cast<int64>(MAX_int32))
+        );
+}
+
+
+// GET STACK BY ID
+
+FInventoryStack UInventoryComponent::GetStackByID(int32 StackID) const
+{
+    const FInventoryStack* Stack = Inventory.Find(StackID);
+
+    if (Stack)
+    {
+        return *Stack;
+    }
+
+    return FInventoryStack();
+}
+
+
+// SHOW INVENTORY
 
 void UInventoryComponent::ShowInventory()
 {
@@ -190,21 +358,40 @@ void UInventoryComponent::ShowInventory()
     if (Inventory.IsEmpty())
     {
         UE_LOG(LogTemp, Warning, TEXT("Inventory is empty."));
+        UE_LOG(LogTemp, Warning, TEXT("================================"));
         return;
     }
 
-    for (const TPair<FName, int32>& Item : Inventory)
+
+    // Sort IDs for easier reading
+
+    TArray<int32> StackIDs;
+
+    Inventory.GenerateKeyArray(StackIDs);
+
+    StackIDs.Sort();
+
+
+    // Print every stack
+
+    for (int32 StackID : StackIDs)
     {
+        const FInventoryStack* Stack = Inventory.Find(StackID);
+
+        if (!Stack)
+        {
+            continue;
+        }
+
         UE_LOG(
             LogTemp,
             Warning,
-            TEXT("Item: %s | Quantity: %d"),
-            *Item.Key.ToString(),
-            Item.Value
+            TEXT("ID: %d | Item: %s | Quantity: %d"),
+            StackID,
+            *Stack->ItemName.ToString(),
+            Stack->Quantity
         );
     }
 
     UE_LOG(LogTemp, Warning, TEXT("================================"));
 }
-
-
