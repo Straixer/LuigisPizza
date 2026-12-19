@@ -1,0 +1,8 @@
+pieza;triangulos;colisiones;pivote_x_m;pivote_y_m;pivote_z_m
+SM_Van_Body;6692;2;0.000;0.000;0.000
+SM_Van_Glass;20;0;0.000;0.000;0.000
+SM_Van_Wheel_FR;1945;1;1.550;-0.850;0.350
+SM_Van_Wheel_FL;1945;1;1.550;0.850;0.350
+SM_Van_Wheel_RR;1945;1;-1.300;-0.850;0.350
+SM_Van_Wheel_RL;1945;1;-1.300;0.850;0.350
+TOTAL;14492
