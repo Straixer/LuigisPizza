@@ -1,0 +1,7 @@
+pieza;triangulos;colisiones
+SM_Road_Vado;106;16
+SM_Edif_Edificio;9556;19
+SM_Edif_Puerta;90;1
+SM_Edif_Parcela;4460;8
+SM_Edif_Valla;7234;38
+SM_Edif_Completo;21340;66

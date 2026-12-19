@@ -39,12 +39,12 @@ void AGameManager::StartState(EGameState State)
 	{
 	case EGameState::DayShift:
 		UE_LOG(LogTemp, Warning, TEXT("Iniciando Turno de Dia. Dia: %d"), Day);
-		if (TimeManager != nullptr && (TimeManager->IsNight || TimeManager->Seconds >= TimeManager->SecondsPerDay))
+		if (TimeManager != nullptr && (TimeManager->IsNight))
 		{
 			Day = Day + 1;
 			TimeManager->StartDay();
 		}
-		// TODO: Activar aquí el OrderManager para que empiecen a entrar pedidos
+		// TODO: Activar aquï¿½ el OrderManager para que empiecen a entrar pedidos
 		if (OrderManager)
 		{
 			OrderManager->StartManagingOrders();
@@ -53,19 +53,19 @@ void AGameManager::StartState(EGameState State)
 
 	case EGameState::NightShift:
 		UE_LOG(LogTemp, Warning, TEXT("Cambio a Turno de Noche"));
-		// TODO: Cambiar iluminación a noche y subir dificultad/frecuencia de pedidos
+		// TODO: Cambiar iluminaciï¿½n a noche y subir dificultad/frecuencia de pedidos
 		break;
 
 	case EGameState::EndOfDay:
 		UE_LOG(LogTemp, Warning, TEXT("Fin de jornada"));
-		// TODO: Cortar nuevos pedidos y mostrar UI de ganancias del día
+		// TODO: Cortar nuevos pedidos y mostrar UI de ganancias del dï¿½a
 		if (OrderManager)
 		{
 			OrderManager->StopManagingOrders();
 		}
 		break;
 
-	case EGameState::Paused:
+	case EGameState::Paused: //Redundante tambien, ya que el TimeManager tiene un bool IsPaused, pero lo dejo por si se quiere hacer algo mï¿½s al pausar el juego
 		UE_LOG(LogTemp, Warning, TEXT("Juego pausado"));
 		if (TimeManager != nullptr)
 		{
@@ -75,7 +75,7 @@ void AGameManager::StartState(EGameState State)
 	}
 }
 
-void AGameManager::EndState(EGameState State)
+void AGameManager::EndState(EGameState State) //Redundante porque el TimeManager tiene un bool IsPaused, pero lo dejo por si se quiere hacer algo mï¿½s al pausar el juego
 {
 	switch (State)
 	{

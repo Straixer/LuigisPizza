@@ -19,7 +19,7 @@ class LUIGIS_PIZZA_API UOrder : public UObject
 	GENERATED_BODY()
 
 private:
-	UPROPERTY(VisibleAnywhere, Category = "Order")
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Order", meta = (AllowPrivateAccess = "true"))
 	ADeliverySpot* DeliverySpot;
 	UFUNCTION()
 	void HandlePizzaDelivered(APizzaActor* PizzaActor);
