@@ -3,6 +3,7 @@
 
 #include "DeliverySpot.h"
 #include "PizzaActor.h"
+#include "OrderManager.h"
 
 // Sets default values
 ADeliverySpot::ADeliverySpot()
@@ -18,6 +19,12 @@ void ADeliverySpot::BeginPlay()
 {
 	Super::BeginPlay();
 	this->OnActorBeginOverlap.AddDynamic(this, &ADeliverySpot::OnBeginOverlap);
+	UOrderManager* OrderManager = GetWorld()->GetSubsystem<UOrderManager>();
+	if(OrderManager)
+	{
+		OrderManager->AddDeliverySpot(this);
+	}
+	ADeliverySpot::SetDeliverySpotActive(false);
 
 }
 
@@ -33,16 +40,23 @@ void ADeliverySpot::OnBeginOverlap(AActor* OverlappedActor, AActor* OtherActor)
 	APizzaActor* Pizza = Cast<APizzaActor>(OtherActor);
 	if(Pizza)
 	{
-		OnPizzaDelivered.Broadcast(Pizza->GetPizzaName());
+		OnPizzaDelivered.Broadcast(Pizza);
 		FString pizzaName = Pizza->GetPizzaName();
 		UE_LOG(LogTemp, Warning, TEXT("Es una pizza: %s"), *pizzaName);
 	}
 	else
 	{
-		OnPizzaDelivered.Broadcast("Esto no es una pizza");
+		//OnPizzaDelivered.Broadcast("Esto no es una pizza");
 		//printf(("No Pizza: %s"), *Pizza->GetPizzaName());
 		UE_LOG(LogTemp, Warning, TEXT("No es una pizza"));
 	}
 
 	
+}
+
+void ADeliverySpot::SetDeliverySpotActive(bool bIsActive)
+{
+	bIsDeliverySpotActive = bIsActive;
+	SetActorEnableCollision(bIsActive);
+	SetActorHiddenInGame(!bIsActive);
 }

@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "Subsystems/WorldSubsystem.h"
 #include "Order.h"
+#include "DeliverySpot.h"
 #include "OrderManager.generated.h"
 
 /**
@@ -24,9 +25,11 @@ private:
 	bool isManagingOrders = false;
 	UPROPERTY()
 	TArray<UOrder*> Orders;
+	UPROPERTY()
+	TArray<ADeliverySpot*> DeliverySpots;
 
 	UPROPERTY(EditAnywhere, Category = "OrderManager")
-	float OrderTimerInterval = 10.0f;
+	float OrderTimerInterval = 5.0f;
 	UPROPERTY(EditAnywhere, Category = "OrderManager")
 	float OrderSpawnChance = 0.5f;
 public:
@@ -38,9 +41,12 @@ public:
 	void StartManagingOrders();
 	UFUNCTION(BlueprintCallable, Category = "OrderManager")
 	void StopManagingOrders();
+	UFUNCTION(BlueprintCallable, Category = "OrderManager")
+	void AddDeliverySpot(ADeliverySpot* DeliverySpot);
 private:
 	UOrder* GenerateOrder();
 	void TryGenerateOrder();
 	void DeleteOrders();
 	void payOrder(UOrder* Order);
+	ADeliverySpot* GetRandomFreeDeliverySpot() const;
 };

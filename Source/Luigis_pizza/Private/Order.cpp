@@ -2,6 +2,27 @@
 
 #include "Order.h"
 #include "Pizza.h"
+#include "PizzaActor.h"
+
+void UOrder::HandlePizzaDelivered(APizzaActor* PizzaActor)
+{
+	if (!PizzaActor || PizzaActor->IsActorBeingDestroyed()) {
+		return;
+	}
+	for (int32 i = 0; i < pizzas.Num(); ++i)
+	{
+		if (pizzas[i] && PizzaActor && pizzas[i]->GetPizzaName() == PizzaActor->GetPizzaName())
+		{
+			pizzas.RemoveAt(i);
+			PizzaActor->Destroy();
+			if (pizzas.IsEmpty())
+			{
+				OnOrderCompleted.Broadcast(this, timeOrdered, CalculatePayment());
+			}
+			return;
+		}
+	}
+}
 
 float UOrder::CalculatePayment() const
 {
@@ -15,13 +36,24 @@ float UOrder::CalculatePayment() const
 	// multiplier = 0.5f;
 	// }
 	// return basePayment * multiplier;
-	return 10.0f;
+	float totalPayment = 10.0f;
+	/*for (const UPizza* Pizza : pizzas)
+	{
+		if (Pizza)
+		{
+			totalPayment += 10.0f;
+		}
+	}*/
+	return totalPayment;
 }
 
 void UOrder::DeleteOrder()
 {
 	pizzas.Empty();
-	//DeliverySpot->DisableDeliverySpot();
+	if(DeliverySpot)
+	{
+		DeliverySpot->SetDeliverySpotActive(false);
+	}
 	DeliverySpot = nullptr;
 }
 
@@ -30,5 +62,9 @@ void UOrder::InitializeOrder(ADeliverySpot* NewDeliverySpot, float CurrentTime, 
 	DeliverySpot = NewDeliverySpot;
 	timeOrdered = CurrentTime;
 	pizzas = OrderPizzas;
+	if(DeliverySpot)
+	{
+		DeliverySpot->OnPizzaDelivered.AddDynamic(this, &UOrder::HandlePizzaDelivered);
+	}
 }
 

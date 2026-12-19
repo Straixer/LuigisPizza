@@ -4,9 +4,12 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "Pizza.h"
 #include "DeliverySpot.generated.h"
 
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnPizzaDelivered, FString, id);
+class APizzaActor;
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnPizzaDelivered, APizzaActor*, pizzaDelivered);
 
 UCLASS()
 class LUIGIS_PIZZA_API ADeliverySpot : public AActor
@@ -19,6 +22,10 @@ public:
 	ADeliverySpot();
 	UPROPERTY(BlueprintAssignable, Category = "Delivery")
 	FOnPizzaDelivered OnPizzaDelivered;
+private:
+	UPROPERTY(VisibleInstanceOnly, Category = "Delivery")
+	bool bIsDeliverySpotActive = true;
+
 
 protected:
 	// Called when the game starts or when spawned
@@ -29,5 +36,9 @@ public:
 	virtual void Tick(float DeltaTime) override;
 	UFUNCTION()
 	void OnBeginOverlap(AActor* OverlappedActor, AActor* OtherActor);
+	UFUNCTION(BlueprintCallable, Category = "DeliverySpot")
+	bool IsDeliverySpotActive() const { return bIsDeliverySpotActive; }
+	UFUNCTION(BlueprintCallable, Category = "DeliverySpot")
+	void SetDeliverySpotActive(bool bIsActive);
 
 };

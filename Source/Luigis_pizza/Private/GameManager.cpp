@@ -3,6 +3,7 @@
 
 #include "GameManager.h"
 #include "../TimeManager.h"
+#include "OrderManager.h"
 
 AGameManager::AGameManager()
 {
@@ -15,6 +16,7 @@ void AGameManager::BeginPlay()
 {
 	Super::BeginPlay();
 	TimeManager = GetWorld()->GetSubsystem<UTimeManager>();
+	if (TimeManager) { TimeManager->GameManager = this; }
 	StartState(EGameState::DayShift);
 }
 
@@ -32,6 +34,7 @@ void AGameManager::ChangeState(EGameState NewState)
 
 void AGameManager::StartState(EGameState State)
 {
+	UOrderManager* OrderManager = GetWorld()->GetSubsystem<UOrderManager>();
 	switch (State)
 	{
 	case EGameState::DayShift:
@@ -42,6 +45,10 @@ void AGameManager::StartState(EGameState State)
 			TimeManager->StartDay();
 		}
 		// TODO: Activar aquí el OrderManager para que empiecen a entrar pedidos
+		if (OrderManager)
+		{
+			OrderManager->StartManagingOrders();
+		}
 		break;
 
 	case EGameState::NightShift:
@@ -52,6 +59,10 @@ void AGameManager::StartState(EGameState State)
 	case EGameState::EndOfDay:
 		UE_LOG(LogTemp, Warning, TEXT("Fin de jornada"));
 		// TODO: Cortar nuevos pedidos y mostrar UI de ganancias del día
+		if (OrderManager)
+		{
+			OrderManager->StopManagingOrders();
+		}
 		break;
 
 	case EGameState::Paused:
