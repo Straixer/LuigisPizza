@@ -19,5 +19,7 @@ public:
 	FString pizzaName = "Pizza";
 
 	FString GetPizzaName();
+
+	void SetPizzaName(const FString& NewPizzaName);
 	
 };
