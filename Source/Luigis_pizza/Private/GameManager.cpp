@@ -10,6 +10,7 @@ AGameManager::AGameManager()
 	PrimaryActorTick.bCanEverTick = false;
 	Day = 1;
 	CurrentState = EGameState::DayShift;
+	UpgradesManagerComponent = CreateDefaultSubobject<UUpgradesManagerComponent>(TEXT("UpgradesManagerComponent"));
 }
 
 void AGameManager::BeginPlay()
@@ -17,6 +18,8 @@ void AGameManager::BeginPlay()
 	Super::BeginPlay();
 	TimeManager = GetWorld()->GetSubsystem<UTimeManager>();
 	if (TimeManager) { TimeManager->GameManager = this; }
+	OrderManager = GetWorld()->GetSubsystem<UOrderManager>();
+	if (OrderManager) { OrderManager->GameManager = this; }
 	StartState(EGameState::DayShift);
 }
 
@@ -34,7 +37,7 @@ void AGameManager::ChangeState(EGameState NewState)
 
 void AGameManager::StartState(EGameState State)
 {
-	UOrderManager* OrderManager = GetWorld()->GetSubsystem<UOrderManager>();
+	
 	switch (State)
 	{
 	case EGameState::DayShift:

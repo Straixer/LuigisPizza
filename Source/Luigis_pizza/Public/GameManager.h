@@ -4,9 +4,11 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "UpgradesManagerComponent.h"
 #include "GameManager.generated.h"
 
 class UTimeManager;
+class UOrderManager;
 
 UENUM(BlueprintType)
 enum class EGameState : uint8
@@ -38,6 +40,12 @@ public:
 	// Asignar el TimeManager de la escena desde el panel Details
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Conexiones")
 	UTimeManager* TimeManager;
+
+	// OrderMnager de la escena
+	UOrderManager* OrderManager;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Components")
+	TObjectPtr<UUpgradesManagerComponent> UpgradesManagerComponent;
 
 	// Usar siempre esta función para cambiar de estado, ya cierra el anterior y abre el nuevo
 	UFUNCTION(BlueprintCallable, Category = "Estado")

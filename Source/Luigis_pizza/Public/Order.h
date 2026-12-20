@@ -13,7 +13,7 @@
 class UPizza;
 
 DECLARE_MULTICAST_DELEGATE_ThreeParams(FOnOrderCompleted, UOrder* /*Order*/, float /*TimeOrdered*/, float /*Price*/);
-UCLASS()
+UCLASS(BlueprintType)
 class LUIGIS_PIZZA_API UOrder : public UObject
 {
 	GENERATED_BODY()
@@ -28,7 +28,9 @@ public:
 	FOnOrderCompleted OnOrderCompleted;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Order")
 	TArray<TObjectPtr<UPizza>> pizzas;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Order")
 	float basePayment = 10.0f;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Order")
 	float timeOrdered = 0.0f;
 
 

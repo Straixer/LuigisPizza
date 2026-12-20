@@ -6,11 +6,11 @@
 #include "Subsystems/WorldSubsystem.h"
 #include "Order.h"
 #include "DeliverySpot.h"
+#include "GameManager.h"
 #include "OrderManager.generated.h"
 
-/**
- * 
- */
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnOrdersChanged, const TArray<UOrder*>&, Orders);
+
 UCLASS()
 class LUIGIS_PIZZA_API UOrderManager : public UWorldSubsystem
 {
@@ -19,6 +19,11 @@ class LUIGIS_PIZZA_API UOrderManager : public UWorldSubsystem
 public:
 	UPROPERTY(EditDefaultsOnly, Category = "OrderManager")
 	int maxOrders = 5;
+	AGameManager* GameManager;
+
+	// Event of update orders for UI
+	UPROPERTY(BlueprintAssignable, Category = "OrderManager")
+	FOnOrdersChanged OnOrdersChanged;
 
 private:
 	FTimerHandle OrderTimerHandle;
@@ -44,6 +49,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "OrderManager")
 	void AddDeliverySpot(ADeliverySpot* DeliverySpot);
 private:
+	virtual bool ShouldCreateSubsystem(UObject* Outer) const override;
 	UOrder* GenerateOrder();
 	void TryGenerateOrder();
 	void DeleteOrders();

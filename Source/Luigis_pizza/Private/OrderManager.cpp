@@ -16,6 +16,13 @@ void UOrderManager::Deinitialize()
 	Super::Deinitialize();
 }
 
+//Only create OrderManager on playing o simulation.
+bool UOrderManager::ShouldCreateSubsystem(UObject* Outer) const
+{
+	UWorld* World = Cast<UWorld>(Outer);
+	return World && World->IsGameWorld();
+}
+
 void UOrderManager::StartManagingOrders()
 {
 	isManagingOrders = true;
@@ -44,7 +51,15 @@ UOrder* UOrderManager::GenerateOrder()
 	{
 		UOrder* NewOrder = NewObject<UOrder>(this);
 		float CurrentTime = TimeManager->Seconds;
-		NewOrder->InitializeOrder(FreeDeliverySpot, CurrentTime, TArray<TObjectPtr<UPizza>>());
+		TArray<TObjectPtr<UPizza>> OrderPizzas;
+		int numberOfPizzas = FMath::RandRange(1, 3); // Randomly choose between 1 and 3 pizzas	
+		for(int i = 0; i < numberOfPizzas; i++)
+		{
+			UPizza* NewPizza = NewObject<UPizza>(this);
+			//TODO: get random pizza type from UpgradesManagerComponent
+			OrderPizzas.Add(NewPizza);
+		}
+		NewOrder->InitializeOrder(FreeDeliverySpot, CurrentTime, OrderPizzas);
 		FreeDeliverySpot->SetDeliverySpotActive(true);
 		UE_LOG(LogTemp, Warning, TEXT("Order generated successfully. Time created: %f"), CurrentTime);
 		return NewOrder;
@@ -70,6 +85,7 @@ void UOrderManager::TryGenerateOrder()
 			{
 					Orders.Add(NewOrder);
 					NewOrder->OnOrderCompleted.AddUObject(this, &UOrderManager::HandleOrderCompleted);
+					OnOrdersChanged.Broadcast(Orders);
 			}
 		}
 	}
@@ -85,6 +101,7 @@ void UOrderManager::DeleteOrders()
 		}
 	}
 	Orders.Empty();
+	OnOrdersChanged.Broadcast(Orders);
 }
 
 
@@ -105,24 +122,33 @@ ADeliverySpot* UOrderManager::GetRandomFreeDeliverySpot() const
 	return nullptr;
 }
 
+// Handle order completion, calculate payment based on time elapsed, and remove the order from the list
 void UOrderManager::HandleOrderCompleted(UOrder* Order, float TimeOrdered, float Price)
 {
 	float payment = Order->CalculatePayment();
 	float timeElapsed = GetWorld()->GetSubsystem<UTimeManager>()->Seconds - TimeOrdered;
-	float multiplier = 2.0f;
-	if(timeElapsed > 30.0f)
+	float multiplier = 0.0f;
+	if(timeElapsed < 30.0f)
+	{
+		multiplier = 2.0f;
+	}
+	else if(timeElapsed < 60.0f)
 	{
 		multiplier = 1.5f;
 	}
-	else if(timeElapsed > 60.0f)
+	else if(timeElapsed < 90.0f)
 	{
 		multiplier = 1.0f;
 	}
-	else if(timeElapsed > 90.0f)
-	{
+	else {
 		multiplier = 0.5f;
 	}
 	payment *= multiplier;
 	UE_LOG(LogTemp, Warning, TEXT("Order completed. Time elapsed: %f seconds. Payment: %f"), timeElapsed, payment);
+	//TODO: Add payment to player wallet
 	// PlayerPayment(payment);
+
+	Order->DeleteOrder();
+	Orders.Remove(Order);
+	OnOrdersChanged.Broadcast(Orders);
 }
