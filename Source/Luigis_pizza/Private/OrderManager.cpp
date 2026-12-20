@@ -128,15 +128,15 @@ void UOrderManager::HandleOrderCompleted(UOrder* Order, float TimeOrdered, float
 	float payment = Order->CalculatePayment();
 	float timeElapsed = GetWorld()->GetSubsystem<UTimeManager>()->Seconds - TimeOrdered;
 	float multiplier = 0.0f;
-	if(timeElapsed < 30.0f)
+	if(timeElapsed < 45.0f)
 	{
 		multiplier = 2.0f;
 	}
-	else if(timeElapsed < 60.0f)
+	else if(timeElapsed < 75.0f)
 	{
 		multiplier = 1.5f;
 	}
-	else if(timeElapsed < 90.0f)
+	else if(timeElapsed < 105.0f)
 	{
 		multiplier = 1.0f;
 	}
@@ -145,8 +145,10 @@ void UOrderManager::HandleOrderCompleted(UOrder* Order, float TimeOrdered, float
 	}
 	payment *= multiplier;
 	UE_LOG(LogTemp, Warning, TEXT("Order completed. Time elapsed: %f seconds. Payment: %f"), timeElapsed, payment);
-	//TODO: Add payment to player wallet
-	// PlayerPayment(payment);
+	if (GameManager)
+	{
+		GameManager->AddMoney(FMath::RoundToInt(payment));
+	}
 
 	Order->DeleteOrder();
 	Orders.Remove(Order);

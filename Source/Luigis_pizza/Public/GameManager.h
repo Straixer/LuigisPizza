@@ -9,6 +9,9 @@
 
 class UTimeManager;
 class UOrderManager;
+class UInventoryComponent;
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnMoneyChanged, int32, NewMoney);
 
 UENUM(BlueprintType)
 enum class EGameState : uint8
@@ -56,4 +59,19 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Estado")
 	void EndState(EGameState State);
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Dinero")
+	int32 Money;
+
+	UPROPERTY(BlueprintAssignable, Category = "Dinero")
+	FOnMoneyChanged OnMoneyChanged;
+
+	UFUNCTION(BlueprintCallable, Category = "Dinero")
+	void AddMoney(int32 Amount);
+
+	UFUNCTION(BlueprintCallable, Category = "Dinero")
+	bool SpendMoney(int32 Amount);
+
+	UFUNCTION(BlueprintCallable, Category = "Dinero")
+	bool BuyItem(UInventoryComponent* Inventory, FName ItemName, int32 Quantity);
 };

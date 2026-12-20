@@ -4,11 +4,13 @@
 #include "GameManager.h"
 #include "../TimeManager.h"
 #include "OrderManager.h"
+#include "InventoryComponent.h"
 
 AGameManager::AGameManager()
 {
 	PrimaryActorTick.bCanEverTick = false;
 	Day = 1;
+	Money = 0;
 	CurrentState = EGameState::DayShift;
 	UpgradesManagerComponent = CreateDefaultSubobject<UUpgradesManagerComponent>(TEXT("UpgradesManagerComponent"));
 }
@@ -94,3 +96,42 @@ void AGameManager::EndState(EGameState State) //Redundante porque el TimeManager
 	}
 }
 
+void AGameManager::AddMoney(int32 Amount)
+{
+	if (Amount <= 0)
+	{
+		return;
+	}
+
+	Money += Amount;
+	OnMoneyChanged.Broadcast(Money);
+}
+
+bool AGameManager::SpendMoney(int32 Amount)
+{
+	if (Amount < 0 || Amount > Money)
+	{
+		return false;
+	}
+
+	Money -= Amount;
+	OnMoneyChanged.Broadcast(Money);
+	return true;
+}
+
+bool AGameManager::BuyItem(UInventoryComponent* Inventory, FName ItemName, int32 Quantity)
+{
+	if (!Inventory || !Inventory->MyDataTable || Quantity <= 0)
+	{
+		return false;
+	}
+
+	FItemData* ItemData = Inventory->MyDataTable->FindRow<FItemData>(ItemName, TEXT("BuyItem"));
+	if (!ItemData || ItemData->MaxQuantity <= 0 || !SpendMoney(ItemData->Price * Quantity))
+	{
+		return false;
+	}
+
+	Inventory->AddItem(ItemName, Quantity);
+	return true;
+}

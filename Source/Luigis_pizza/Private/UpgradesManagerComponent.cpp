@@ -1,5 +1,6 @@
 
 #include "UpgradesManagerComponent.h"
+#include "GameManager.h"
 
 
 // CONSTRUCTOR
@@ -131,7 +132,7 @@ bool UUpgradesManagerComponent::CanPurchaseUpgrade(
     if (!GetUpgradeData(UpgradeID, Data))
     {
         OutReason = FText::FromString(
-            TEXT("Upgrade does not exist.")
+            TEXT("La mejora no existe.")
         );
 
         return false;
@@ -147,7 +148,7 @@ bool UUpgradesManagerComponent::CanPurchaseUpgrade(
         CurrentPurchases >= Data.MaxPurchases)
     {
         OutReason = FText::FromString(
-            TEXT("Maximum purchases reached.")
+            TEXT("Ya has alcanzado el máximo de compras.")
         );
 
         return false;
@@ -161,7 +162,7 @@ bool UUpgradesManagerComponent::CanPurchaseUpgrade(
         if (!HasPurchasedUpgrade(RequiredID))
         {
             OutReason = FText::FromString(
-                TEXT("Required upgrade is missing.")
+                TEXT("Te falta una mejora previa.")
             );
 
             return false;
@@ -179,7 +180,7 @@ bool UUpgradesManagerComponent::CanPurchaseUpgrade(
         if (Data.UnlockedPizzaIDs.IsEmpty())
         {
             OutReason = FText::FromString(
-                TEXT("No pizzas configured for this upgrade.")
+                TEXT("Esta mejora no tiene pizzas configuradas.")
             );
 
             return false;
@@ -193,7 +194,7 @@ bool UUpgradesManagerComponent::CanPurchaseUpgrade(
         if (Data.VehicleUpgradeType == EVehicleUpgradeType::None)
         {
             OutReason = FText::FromString(
-                TEXT("Invalid vehicle upgrade type.")
+                TEXT("Tipo de mejora de vehículo no válido.")
             );
 
             return false;
@@ -207,7 +208,7 @@ bool UUpgradesManagerComponent::CanPurchaseUpgrade(
         if (Data.VehicleID.IsNone())
         {
             OutReason = FText::FromString(
-                TEXT("Vehicle ID is missing.")
+                TEXT("Falta el ID del vehículo.")
             );
 
             return false;
@@ -216,7 +217,7 @@ bool UUpgradesManagerComponent::CanPurchaseUpgrade(
         if (IsVehicleUnlocked(Data.VehicleID))
         {
             OutReason = FText::FromString(
-                TEXT("Vehicle already unlocked.")
+                TEXT("Ya tienes ese vehículo.")
             );
 
             return false;
@@ -228,7 +229,7 @@ bool UUpgradesManagerComponent::CanPurchaseUpgrade(
     default:
 
         OutReason = FText::FromString(
-            TEXT("Invalid upgrade type.")
+            TEXT("Tipo de mejora no válido.")
         );
 
         return false;
@@ -260,7 +261,19 @@ bool UUpgradesManagerComponent::PurchaseUpgrade(
     if (!GetUpgradeData(UpgradeID, Data))
     {
         OutReason = FText::FromString(
-            TEXT("Failed to retrieve upgrade data.")
+            TEXT("No se han podido leer los datos de la mejora.")
+        );
+
+        return false;
+    }
+
+
+    AGameManager* GameManager = Cast<AGameManager>(GetOwner());
+
+    if (!GameManager || !GameManager->SpendMoney(Data.Price))
+    {
+        OutReason = FText::FromString(
+            TEXT("No tienes suficiente dinero.")
         );
 
         return false;
