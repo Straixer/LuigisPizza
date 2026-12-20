@@ -348,6 +348,49 @@ FInventoryStack UInventoryComponent::GetStackByID(int32 StackID) const
     return FInventoryStack();
 }
 
+// GET ITEM PRICE
+
+int32 UInventoryComponent::GetItemPrice(FName ItemName) const
+{
+    // Check Data Table
+
+    if (!MyDataTable)
+    {
+        UE_LOG(LogTemp, Error, TEXT("INVENTORY: Data Table is NULL"));
+        return -1;
+    }
+
+
+    // Find item in Data Table
+
+    static const FString ContextString(TEXT("GetItemPrice"));
+
+    const FItemData* ItemData = MyDataTable->FindRow<FItemData>(
+        ItemName,
+        ContextString
+    );
+
+
+    // Check if item exists
+
+    if (!ItemData)
+    {
+        UE_LOG(
+            LogTemp,
+            Warning,
+            TEXT("INVENTORY: Item %s not found"),
+            *ItemName.ToString()
+        );
+
+        return -1;
+    }
+
+
+    // Return item price
+
+    return ItemData->Price;
+}
+
 
 // SHOW INVENTORY
 

@@ -4,6 +4,7 @@
 #include "OrderManager.h"
 #include "../TimeManager.h"
 #include "UpgradesManagerComponent.h"
+#include "InventoryComponent.h"
 
 void UOrderManager::Initialize(FSubsystemCollectionBase& Collection)
 {
@@ -56,9 +57,16 @@ UOrder* UOrderManager::GenerateOrder()
 		TArray<TObjectPtr<UPizza>> OrderPizzas;
 		int numberOfPizzas = FMath::RandRange(1, 3); // Randomly choose between 1 and 3 pizzas	
 		const UUpgradesManagerComponent* UpgradesManager = GameManager->UpgradesManagerComponent;
+		const UInventoryComponent* InventoryComponent = GameManager->InventoryComponent;
+		int32 cost = 0;
 		for(int i = 0; i < numberOfPizzas; i++)
 		{
 			TArray<FName> UnlockedPizzas = UpgradesManager->GetUnlockedPizzas();
+			if (UnlockedPizzas.IsEmpty())
+			{
+				UE_LOG(LogTemp, Warning, TEXT("GenerateOrder: no unlocked pizzas"));
+				return nullptr;
+			}
 			UE_LOG(LogTemp, Warning, TEXT("Unlocked pizzas:"));
 			for (const FName& PizzaID : UnlockedPizzas)
 			{
@@ -70,8 +78,9 @@ UOrder* UOrderManager::GenerateOrder()
 
 			//TODO: get random pizza type from UpgradesManagerComponent
 			OrderPizzas.Add(NewPizza);
+			cost += InventoryComponent->GetItemPrice(RandomPizzaID);
 		}
-		NewOrder->InitializeOrder(FreeDeliverySpot, CurrentTime, OrderPizzas);
+		NewOrder->InitializeOrder(FreeDeliverySpot, CurrentTime, OrderPizzas, cost);
 		FreeDeliverySpot->SetDeliverySpotActive(true);
 		UE_LOG(LogTemp, Warning, TEXT("Order generated successfully. Time created: %f"), CurrentTime);
 		return NewOrder;
@@ -98,6 +107,7 @@ void UOrderManager::TryGenerateOrder()
 					Orders.Add(NewOrder);
 					NewOrder->OnOrderCompleted.AddUObject(this, &UOrderManager::HandleOrderCompleted);
 					OnOrdersChanged.Broadcast(Orders);
+					//SpawnPizzaForOrder(NewOrder);
 			}
 		}
 	}
@@ -135,9 +145,9 @@ ADeliverySpot* UOrderManager::GetRandomFreeDeliverySpot() const
 }
 
 // Handle order completion, calculate payment based on time elapsed, and remove the order from the list
-void UOrderManager::HandleOrderCompleted(UOrder* Order, float TimeOrdered, float Price)
+void UOrderManager::HandleOrderCompleted(UOrder* Order, float TimeOrdered, int32 Price)
 {
-	float payment = Order->CalculatePayment();
+	int32 payment = Order->CalculatePayment();
 	float timeElapsed = GetWorld()->GetSubsystem<UTimeManager>()->Seconds - TimeOrdered;
 	float multiplier = 0.0f;
 	if(timeElapsed < 45.0f)
@@ -156,13 +166,32 @@ void UOrderManager::HandleOrderCompleted(UOrder* Order, float TimeOrdered, float
 		multiplier = 0.5f;
 	}
 	payment *= multiplier;
-	UE_LOG(LogTemp, Warning, TEXT("Order completed. Time elapsed: %f seconds. Payment: %f"), timeElapsed, payment);
+	UE_LOG(LogTemp, Warning, TEXT("Order completed. Time elapsed: %f seconds. Payment: %d"), timeElapsed, payment);
 	if (GameManager)
 	{
-		GameManager->AddMoney(FMath::RoundToInt(payment));
+		GameManager->AddMoney(payment);
 	}
 
 	Order->DeleteOrder();
 	Orders.Remove(Order);
 	OnOrdersChanged.Broadcast(Orders);
+}
+
+void UOrderManager::SpawnPizzaForOrder(UOrder* Order)
+{
+	int32 Index = 0;
+	for (UPizza* Pizza : Order->pizzas)
+	{
+		if (Pizza) PizzaSpawner->SpawnPizza(Pizza, Index++);
+	}
+}
+
+void UOrderManager::AcceptOrder(UOrder* Order)
+{
+	if (Order && !Order->bIsOrderAccepted) {
+		if (GameManager->SpendMoney(Order->cost)) {
+			SpawnPizzaForOrder(Order);
+			Order->bIsOrderAccepted = true;
+		}
+	}
 }

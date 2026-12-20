@@ -7,6 +7,7 @@
 #include "Order.h"
 #include "DeliverySpot.h"
 #include "GameManager.h"
+#include "PizzaSpawner.h"
 #include "OrderManager.generated.h"
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnOrdersChanged, const TArray<UOrder*>&, Orders);
@@ -24,6 +25,10 @@ public:
 	// Event of update orders for UI
 	UPROPERTY(BlueprintAssignable, Category = "OrderManager")
 	FOnOrdersChanged OnOrdersChanged;
+
+	UPROPERTY(BlueprintReadOnly, Category = "OrderManager")
+	APizzaSpawner* PizzaSpawner;
+
 
 private:
 	FTimerHandle OrderTimerHandle;
@@ -54,5 +59,7 @@ private:
 	void TryGenerateOrder();
 	void DeleteOrders();
 	ADeliverySpot* GetRandomFreeDeliverySpot() const;
-	void HandleOrderCompleted(UOrder* Order, float TimeOrdered, float Price);
+	void HandleOrderCompleted(UOrder* Order, float TimeOrdered, int32 Price);
+	void SpawnPizzaForOrder(UOrder* Order);
+	void AcceptOrder(UOrder* Order);
 };

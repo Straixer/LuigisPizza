@@ -22,6 +22,8 @@ public:
 	ADeliverySpot();
 	UPROPERTY(BlueprintAssignable, Category = "Delivery")
 	FOnPizzaDelivered OnPizzaDelivered;
+	UPROPERTY(EditInstanceOnly, BlueprintReadWrite, Category="Identification")
+	FName name = TEXT("SIN IDENTIFICAR");
 private:
 	UPROPERTY(VisibleInstanceOnly, Category = "Delivery")
 	bool bIsDeliverySpotActive = true;
