@@ -12,8 +12,3 @@ Backup/
 *.suo
 *.user
 UpgradeLog*.htm
-
-# Local tool files
-.claude/
-CLAUDE.md
-.mcp.json
