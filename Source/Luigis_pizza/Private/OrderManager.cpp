@@ -69,6 +69,7 @@ void UOrderManager::TryGenerateOrder()
 			if(NewOrder)
 			{
 					Orders.Add(NewOrder);
+					NewOrder->OnOrderCompleted.AddUObject(this, &UOrderManager::HandleOrderCompleted);
 			}
 		}
 	}
@@ -86,9 +87,6 @@ void UOrderManager::DeleteOrders()
 	Orders.Empty();
 }
 
-void UOrderManager::payOrder(UOrder* Order)
-{
-}
 
 ADeliverySpot* UOrderManager::GetRandomFreeDeliverySpot() const
 {
@@ -105,4 +103,26 @@ ADeliverySpot* UOrderManager::GetRandomFreeDeliverySpot() const
 		return FreeDeliverySpots[FMath::RandRange(0, FreeDeliverySpots.Num() - 1)];
 	}
 	return nullptr;
+}
+
+void UOrderManager::HandleOrderCompleted(UOrder* Order, float TimeOrdered, float Price)
+{
+	float payment = Order->CalculatePayment();
+	float timeElapsed = GetWorld()->GetSubsystem<UTimeManager>()->Seconds - TimeOrdered;
+	float multiplier = 2.0f;
+	if(timeElapsed > 30.0f)
+	{
+		multiplier = 1.5f;
+	}
+	else if(timeElapsed > 60.0f)
+	{
+		multiplier = 1.0f;
+	}
+	else if(timeElapsed > 90.0f)
+	{
+		multiplier = 0.5f;
+	}
+	payment *= multiplier;
+	UE_LOG(LogTemp, Warning, TEXT("Order completed. Time elapsed: %f seconds. Payment: %f"), timeElapsed, payment);
+	// PlayerPayment(payment);
 }

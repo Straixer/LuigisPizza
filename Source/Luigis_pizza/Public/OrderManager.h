@@ -47,6 +47,6 @@ private:
 	UOrder* GenerateOrder();
 	void TryGenerateOrder();
 	void DeleteOrders();
-	void payOrder(UOrder* Order);
 	ADeliverySpot* GetRandomFreeDeliverySpot() const;
+	void HandleOrderCompleted(UOrder* Order, float TimeOrdered, float Price);
 };

@@ -26,24 +26,14 @@ void UOrder::HandlePizzaDelivered(APizzaActor* PizzaActor)
 
 float UOrder::CalculatePayment() const
 {
-	// float timeElapsed = GetTime() - timeOrdered;
-	// float multiplier = 2f;
-	// if (timeElapsed > 30.0f){
-	// multiplier = 1.5f;
-	// } else if (timeElapsed > 60.0f){
-	// multiplier = 1.0f;
-	// }else if (timeElapsed > 90.0f){{
-	// multiplier = 0.5f;
-	// }
-	// return basePayment * multiplier;
 	float totalPayment = 10.0f;
-	/*for (const UPizza* Pizza : pizzas)
+	for (const UPizza* pizza : pizzas)
 	{
-		if (Pizza)
+		if (pizza)
 		{
 			totalPayment += 10.0f;
 		}
-	}*/
+	}
 	return totalPayment;
 }
 
