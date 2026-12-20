@@ -44,7 +44,7 @@ void UOrderManager::AddDeliverySpot(ADeliverySpot* DeliverySpot)
 		UE_LOG(LogTemp, Warning, TEXT("Delivery spot added"));
 	}
 }
-
+// Generates order with all atributes and random unlocked pizzas
 UOrder* UOrderManager::GenerateOrder()
 {
 	UE_LOG(LogTemp, Warning, TEXT("Generating order..."));
@@ -76,7 +76,7 @@ UOrder* UOrderManager::GenerateOrder()
 			UPizza* NewPizza = NewObject<UPizza>(this);
 			NewPizza->SetPizzaName(RandomPizzaID);
 
-			//TODO: get random pizza type from UpgradesManagerComponent
+			
 			OrderPizzas.Add(NewPizza);
 			cost += InventoryComponent->GetItemPrice(RandomPizzaID);
 		}
