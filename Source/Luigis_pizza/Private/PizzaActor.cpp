@@ -28,8 +28,8 @@ void APizzaActor::Tick(float DeltaTime)
 
 }
 
-FString APizzaActor::GetPizzaName()
+FName APizzaActor::GetPizzaName()
 {
-	return pizza ? pizza->GetPizzaName() : FString("No Pizza");
+	return pizza->GetPizzaName();
 }
 

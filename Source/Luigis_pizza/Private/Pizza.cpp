@@ -4,16 +4,16 @@
 #include "Pizza.h"
 UPizza::UPizza()
 {
-	pizzaName = "Pizza";
+	pizzaName = FName("Pizza");
 	UE_LOG(LogTemp, Warning, TEXT("Pizza created"));
 }
-FString UPizza::GetPizzaName()
+FName UPizza::GetPizzaName()
 {
-	UE_LOG(LogTemp, Warning, TEXT("Pizza returned: %s"), *pizzaName);
+	UE_LOG(LogTemp, Warning, TEXT("Pizza returned: %s"), *pizzaName.ToString());
 	return pizzaName;
 }
 
-void UPizza::SetPizzaName(const FString& NewPizzaName)
+void UPizza::SetPizzaName(const FName& NewPizzaName)
 {
 	pizzaName = NewPizzaName;
 }

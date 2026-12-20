@@ -3,6 +3,7 @@
 
 #include "OrderManager.h"
 #include "../TimeManager.h"
+#include "UpgradesManagerComponent.h"
 
 void UOrderManager::Initialize(FSubsystemCollectionBase& Collection)
 {
@@ -45,6 +46,7 @@ void UOrderManager::AddDeliverySpot(ADeliverySpot* DeliverySpot)
 
 UOrder* UOrderManager::GenerateOrder()
 {
+	UE_LOG(LogTemp, Warning, TEXT("Generating order..."));
 	UTimeManager* TimeManager = GetWorld()->GetSubsystem<UTimeManager>();
 	ADeliverySpot* FreeDeliverySpot = GetRandomFreeDeliverySpot();
 	if (TimeManager&&FreeDeliverySpot)
@@ -53,9 +55,19 @@ UOrder* UOrderManager::GenerateOrder()
 		float CurrentTime = TimeManager->Seconds;
 		TArray<TObjectPtr<UPizza>> OrderPizzas;
 		int numberOfPizzas = FMath::RandRange(1, 3); // Randomly choose between 1 and 3 pizzas	
+		const UUpgradesManagerComponent* UpgradesManager = GameManager->UpgradesManagerComponent;
 		for(int i = 0; i < numberOfPizzas; i++)
 		{
+			TArray<FName> UnlockedPizzas = UpgradesManager->GetUnlockedPizzas();
+			UE_LOG(LogTemp, Warning, TEXT("Unlocked pizzas:"));
+			for (const FName& PizzaID : UnlockedPizzas)
+			{
+				UE_LOG(LogTemp, Warning, TEXT("- %s"), *PizzaID.ToString());
+			}
+			FName RandomPizzaID = UnlockedPizzas[FMath::RandRange(0, UnlockedPizzas.Num() - 1)];
 			UPizza* NewPizza = NewObject<UPizza>(this);
+			NewPizza->SetPizzaName(RandomPizzaID);
+
 			//TODO: get random pizza type from UpgradesManagerComponent
 			OrderPizzas.Add(NewPizza);
 		}

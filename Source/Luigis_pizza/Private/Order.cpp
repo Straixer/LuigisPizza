@@ -56,5 +56,22 @@ void UOrder::InitializeOrder(ADeliverySpot* NewDeliverySpot, float CurrentTime, 
 	{
 		DeliverySpot->OnPizzaDelivered.AddDynamic(this, &UOrder::HandlePizzaDelivered);
 	}
+	LogOrderDetails();
+}
+
+void UOrder::LogOrderDetails() const
+{
+	UE_LOG(LogTemp, Warning, TEXT("Order Details:"));
+	UE_LOG(LogTemp, Warning, TEXT("Time Ordered: %f"), timeOrdered);
+	UE_LOG(LogTemp, Warning, TEXT("Base Payment: %f"), basePayment);
+	UE_LOG(LogTemp, Warning, TEXT("Pizzas in Order:"));
+	for (const UPizza* pizza : pizzas)
+	{
+		if (pizza)
+		{
+			// Solución: hacer un cast a UPizza* para llamar a GetPizzaName() no-const
+			UE_LOG(LogTemp, Warning, TEXT("- %s"), *const_cast<UPizza*>(pizza)->GetPizzaName().ToString());
+		}
+	}
 }
 
