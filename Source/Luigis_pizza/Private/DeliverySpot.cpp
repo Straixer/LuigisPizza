@@ -41,8 +41,8 @@ void ADeliverySpot::OnBeginOverlap(AActor* OverlappedActor, AActor* OtherActor)
 	if(Pizza)
 	{
 		OnPizzaDelivered.Broadcast(Pizza);
-		FString pizzaName = Pizza->GetPizzaName();
-		UE_LOG(LogTemp, Warning, TEXT("Es una pizza: %s"), *pizzaName);
+		FName pizzaName = Pizza->GetPizzaName();
+		UE_LOG(LogTemp, Warning, TEXT("Es una pizza: %s"), *pizzaName.ToString());
 	}
 	else
 	{

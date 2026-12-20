@@ -16,10 +16,10 @@ class LUIGIS_PIZZA_API UPizza : public UObject
 public:
 	UPizza();
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pizza")
-	FString pizzaName = "Pizza";
+	FName pizzaName = FName("Pizza");
 
-	FString GetPizzaName();
+	FName GetPizzaName();
 
-	void SetPizzaName(const FString& NewPizzaName);
+	void SetPizzaName(const FName& NewPizzaName);
 	
 };

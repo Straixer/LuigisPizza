@@ -45,5 +45,6 @@ public:
 	/// <param name="CurrentTime">The current time.</param>
 	/// <param name="OrderPizzas">The list of pizzas in the order.</param>
 	void InitializeOrder(ADeliverySpot* NewDeliverySpot, float CurrentTime, const TArray<TObjectPtr<UPizza>>& OrderPizzas);
+	void LogOrderDetails() const;
 	
 };

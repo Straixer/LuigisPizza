@@ -11,6 +11,7 @@ AGameManager::AGameManager()
 	Day = 1;
 	CurrentState = EGameState::DayShift;
 	UpgradesManagerComponent = CreateDefaultSubobject<UUpgradesManagerComponent>(TEXT("UpgradesManagerComponent"));
+	InventoryComponent = CreateDefaultSubobject<UInventoryComponent>(TEXT("InventoryComponent"));
 }
 
 void AGameManager::BeginPlay()

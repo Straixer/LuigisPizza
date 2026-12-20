@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "UpgradesManagerComponent.h"
+#include "InventoryComponent.h"
 #include "GameManager.generated.h"
 
 class UTimeManager;
@@ -47,6 +48,9 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Components")
 	TObjectPtr<UUpgradesManagerComponent> UpgradesManagerComponent;
 
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Components")
+	TObjectPtr<UInventoryComponent> InventoryComponent;
+
 	// Usar siempre esta función para cambiar de estado, ya cierra el anterior y abre el nuevo
 	UFUNCTION(BlueprintCallable, Category = "Estado")
 	void ChangeState(EGameState NewState);
@@ -56,4 +60,5 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Estado")
 	void EndState(EGameState State);
+
 };
