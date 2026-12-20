@@ -144,6 +144,11 @@ public:
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Inventory")
     TMap<int32, FInventoryStack> Inventory;
 
+    // GET ITEM PRICE
+
+    UFUNCTION(BlueprintPure, Category = "Inventory")
+    int32 GetItemPrice(FName ItemName) const;
+
 
 private:
 

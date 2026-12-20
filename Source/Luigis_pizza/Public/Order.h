@@ -12,7 +12,7 @@
  */
 class UPizza;
 
-DECLARE_MULTICAST_DELEGATE_ThreeParams(FOnOrderCompleted, UOrder* /*Order*/, float /*TimeOrdered*/, float /*Price*/);
+DECLARE_MULTICAST_DELEGATE_ThreeParams(FOnOrderCompleted, UOrder* /*Order*/, float /*TimeOrdered*/, int32 /*Price*/);
 UCLASS(BlueprintType)
 class LUIGIS_PIZZA_API UOrder : public UObject
 {
@@ -29,13 +29,16 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Order")
 	TArray<TObjectPtr<UPizza>> pizzas;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Order")
-	float basePayment = 10.0f;
+	int32 cost = 100;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Order")
 	float timeOrdered = 0.0f;
 
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category="Order")
+	bool bIsOrderAccepted=false;
+
 
 	UFUNCTION(BlueprintCallable, Category = "Order")
-	float CalculatePayment() const;
+	int32 CalculatePayment() const;
 	UFUNCTION()
 	void DeleteOrder();
 	/// <summary>
@@ -44,7 +47,8 @@ public:
 	/// <param name="NewDeliverySpot">The delivery spot for the order.</param>
 	/// <param name="CurrentTime">The current time.</param>
 	/// <param name="OrderPizzas">The list of pizzas in the order.</param>
-	void InitializeOrder(ADeliverySpot* NewDeliverySpot, float CurrentTime, const TArray<TObjectPtr<UPizza>>& OrderPizzas);
+	void InitializeOrder(ADeliverySpot* NewDeliverySpot, float CurrentTime, const TArray<TObjectPtr<UPizza>>& OrderPizzas, int32 cost);
 	void LogOrderDetails() const;
+
 	
 };

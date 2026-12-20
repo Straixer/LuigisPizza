@@ -24,14 +24,14 @@ void UOrder::HandlePizzaDelivered(APizzaActor* PizzaActor)
 	}
 }
 
-float UOrder::CalculatePayment() const
+int32 UOrder::CalculatePayment() const
 {
-	float totalPayment = 10.0f;
+	int32 totalPayment = 100;
 	for (const UPizza* pizza : pizzas)
 	{
 		if (pizza)
 		{
-			totalPayment += 10.0f;
+			totalPayment += 10;
 		}
 	}
 	return totalPayment;
@@ -47,11 +47,12 @@ void UOrder::DeleteOrder()
 	DeliverySpot = nullptr;
 }
 
-void UOrder::InitializeOrder(ADeliverySpot* NewDeliverySpot, float CurrentTime, const TArray<TObjectPtr<UPizza>>& OrderPizzas)
+void UOrder::InitializeOrder(ADeliverySpot* NewDeliverySpot, float CurrentTime, const TArray<TObjectPtr<UPizza>>& OrderPizzas, int32 NewCost)
 {
 	DeliverySpot = NewDeliverySpot;
 	timeOrdered = CurrentTime;
 	pizzas = OrderPizzas;
+	cost = NewCost;
 	if(DeliverySpot)
 	{
 		DeliverySpot->OnPizzaDelivered.AddDynamic(this, &UOrder::HandlePizzaDelivered);
@@ -63,8 +64,9 @@ void UOrder::LogOrderDetails() const
 {
 	UE_LOG(LogTemp, Warning, TEXT("Order Details:"));
 	UE_LOG(LogTemp, Warning, TEXT("Time Ordered: %f"), timeOrdered);
-	UE_LOG(LogTemp, Warning, TEXT("Base Payment: %f"), basePayment);
+	UE_LOG(LogTemp, Warning, TEXT("Cost of order: %d"), cost);
 	UE_LOG(LogTemp, Warning, TEXT("Pizzas in Order:"));
+	UE_LOG(LogTemp, Warning, TEXT("Deliveryspot: %s"), *DeliverySpot->name.ToString());
 	for (const UPizza* pizza : pizzas)
 	{
 		if (pizza)
