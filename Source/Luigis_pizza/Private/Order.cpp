@@ -59,7 +59,7 @@ void UOrder::InitializeOrder(ADeliverySpot* NewDeliverySpot, float CurrentTime, 
 	}
 	LogOrderDetails();
 }
-
+// Debug only
 void UOrder::LogOrderDetails() const
 {
 	UE_LOG(LogTemp, Warning, TEXT("Order Details:"));
@@ -71,7 +71,6 @@ void UOrder::LogOrderDetails() const
 	{
 		if (pizza)
 		{
-			// Solución: hacer un cast a UPizza* para llamar a GetPizzaName() no-const
 			UE_LOG(LogTemp, Warning, TEXT("- %s"), *const_cast<UPizza*>(pizza)->GetPizzaName().ToString());
 		}
 	}
