@@ -4,9 +4,9 @@
 #include "TimeManager.h"
 #include "GameManager.h"
 
-ATimeManager::ATimeManager()
+UTimeManager::UTimeManager()
 {
-	PrimaryActorTick.bCanEverTick = true;
+	//PrimaryActorTick.bCanEverTick = true;
 
 	// Valores de prueba para testear el ciclo rápido
 	Seconds = 0.0f;
@@ -16,7 +16,7 @@ ATimeManager::ATimeManager()
 	IsPaused = false;
 }
 
-void ATimeManager::Tick(float DeltaTime)
+void UTimeManager::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
@@ -44,14 +44,19 @@ void ATimeManager::Tick(float DeltaTime)
 	}
 }
 
-void ATimeManager::StartDay()
+TStatId UTimeManager::GetStatId() const
+{
+	RETURN_QUICK_DECLARE_CYCLE_STAT(UTimeManager, STATGROUP_Tickables);
+}
+
+void UTimeManager::StartDay()
 {
 	Seconds = 0.0f;
 	IsNight = false;
 	IsPaused = false;
 }
 
-void ATimeManager::EndDay()
+void UTimeManager::EndDay()
 {
 	IsPaused = true;
 

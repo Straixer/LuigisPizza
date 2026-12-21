@@ -4,9 +4,15 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "UpgradesManagerComponent.h"
+#include "InventoryComponent.h"
 #include "GameManager.generated.h"
 
-class ATimeManager;
+class UTimeManager;
+class UOrderManager;
+class UInventoryComponent;
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnMoneyChanged, int32, NewMoney);
 
 UENUM(BlueprintType)
 enum class EGameState : uint8
@@ -37,7 +43,16 @@ public:
 
 	// Asignar el TimeManager de la escena desde el panel Details
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Conexiones")
-	ATimeManager* TimeManager;
+	UTimeManager* TimeManager;
+
+	// OrderMnager de la escena
+	UOrderManager* OrderManager;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Components")
+	TObjectPtr<UUpgradesManagerComponent> UpgradesManagerComponent;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Components")
+	TObjectPtr<UInventoryComponent> InventoryComponent;
 
 	// Usar siempre esta función para cambiar de estado, ya cierra el anterior y abre el nuevo
 	UFUNCTION(BlueprintCallable, Category = "Estado")
@@ -48,4 +63,19 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Estado")
 	void EndState(EGameState State);
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Dinero")
+	int32 Money;
+
+	UPROPERTY(BlueprintAssignable, Category = "Dinero")
+	FOnMoneyChanged OnMoneyChanged;
+
+	UFUNCTION(BlueprintCallable, Category = "Dinero")
+	void AddMoney(int32 Amount);
+
+	UFUNCTION(BlueprintCallable, Category = "Dinero")
+	bool SpendMoney(int32 Amount);
+
+	UFUNCTION(BlueprintCallable, Category = "Dinero")
+	bool BuyItem(UInventoryComponent* Inventory, FName ItemName, int32 Quantity);
 };

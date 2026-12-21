@@ -1,0 +1,12 @@
+pieza;triangulos;colisiones;pivote_x_m;pivote_y_m;pivote_z_m
+SM_Moto_WheelRear;2274;1;-0.820;0.000;0.330
+SM_Moto_WheelFront;2274;1;0.820;0.000;0.350
+SM_Moto_Chassis;2940;1;0.000;0.000;0.000
+SM_Moto_Kickstand;116;0;0.080;-0.110;0.150
+SM_Moto_Engine;7563;0;0.000;0.000;0.000
+SM_Moto_Body;3532;0;0.000;0.000;0.000
+SM_Moto_Fork;4618;0;0.395;0.000;0.855
+SM_Moto_Trunk_Body;1866;5;-0.810;0.000;0.760
+SM_Moto_Trunk_Lid;1876;1;-0.810;0.230;1.050
+SM_PizzaBox;58;1;-0.810;0.000;0.774
+TOTAL;27117

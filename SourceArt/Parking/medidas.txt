@@ -1,0 +1,13 @@
+pieza;triangulos;colisiones
+SM_Road_VadoAncho;106;16
+SM_Road_VadoLateral;106;16
+SM_Parking_Suelo;5890;6
+SM_Parking_Tope;20;1
+SM_Parking_Muros;4832;25
+SM_Parking_Arco;616;4
+SM_Parking_Cobertizo;390;7
+SM_Parking_Farola;240;1
+SM_Parking_Contenedores;284;2
+SM_Parking_Senal;40;1
+SM_Parking_Cartel;68;2
+SM_Parking_Completo;13280;61

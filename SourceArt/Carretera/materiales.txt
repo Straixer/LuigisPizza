@@ -1,0 +1,16 @@
+nombre;r;g;b;metalico;rugosidad;emision;textura
+M_Road_Asphalt;1.0000;1.0000;1.0000;0.0;0.9;0;T_Road_Asphalt
+M_Road_Paving;1.0000;1.0000;1.0000;0.0;0.85;0;T_Road_Paving
+M_Road_Curb;1.0000;1.0000;1.0000;0.0;0.8;0;T_Road_Curb
+M_Road_Grass;1.0000;1.0000;1.0000;0.0;0.95;0;T_Road_Grass
+M_Road_Tactile;1.0000;1.0000;1.0000;0.0;0.7;0;T_Road_Tactile
+M_Road_White;0.7758;0.7758;0.7305;0.0;0.7;0;
+M_Road_Concrete;0.2705;0.2582;0.2307;0.0;0.9;0;
+M_Road_Soil;0.1070;0.0578;0.0296;0.0;1.0;0;
+M_Road_Iron;0.0423;0.0467;0.0513;0.8;0.45;0;
+M_Road_Hole;0.0037;0.0037;0.0037;0.0;1.0;0;
+M_Road_Wood;0.2542;0.1022;0.0296;0.0;0.65;0;
+M_Road_Bark;0.1441;0.0685;0.0296;0.0;0.95;0;
+M_Road_Leaf;0.1559;0.2961;0.0513;0.0;0.85;0;
+M_Road_LeafDark;0.0844;0.1946;0.0319;0.0;0.85;0;
+M_Road_Lamp;1.0000;0.7605;0.3515;0.0;0.3;2.0;

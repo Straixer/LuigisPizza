@@ -1,0 +1,12 @@
+pieza;triangulos;colisiones
+SM_Road_Straight;248;5
+SM_Road_Green;526;21
+SM_Road_Crosswalk;208;27
+SM_Road_Curve;510;65
+SM_Road_Cross;506;65
+SM_Road_T;296;35
+SM_Road_End;110;11
+SM_Road_Lamp;312;1
+SM_Road_Bench;150;1
+SM_Road_Tree;722;1
+SM_Road_Bush;240;0
